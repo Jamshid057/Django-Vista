@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "django-vista"
+version = "0.1.0"
+description = "Static Django model diagrams with live local updates"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["django", "models", "diagram", "er", "developer-tools"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Framework :: Django",
+  "Programming Language :: Python :: 3",
+]
+dependencies = [
+  "fastapi>=0.116", "uvicorn>=0.35", "watchdog>=6.0",
+  "pydantic>=2.11", "websockets>=15.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/Jamshid057/Django-Vista"
+Repository = "https://github.com/Jamshid057/Django-Vista"
+Issues = "https://github.com/Jamshid057/Django-Vista/issues"
+
+[project.optional-dependencies]
+django = ["Django>=4.2"]
+
+[project.scripts]
+django-vista = "django_vista.cli:main"
+
+[tool.setuptools]
+packages = ["django_vista", "django_vista.management", "django_vista.management.commands"]
+package-dir = {django_vista = "backend/app"}
+include-package-data = false
+
+[tool.setuptools.package-data]
+django_vista = ["static/*", "static/assets/*"]

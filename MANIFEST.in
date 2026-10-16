@@ -1,0 +1,13 @@
+include LICENSE README.md
+recursive-include backend/app/static *
+include CONTRIBUTING.md PLAN.md
+recursive-include docs *.md
+recursive-include examples *.py *.md
+recursive-include backend/tests *.py
+recursive-include scripts *.py
+recursive-include frontend/src *.ts *.tsx *.css
+recursive-include frontend/public *.svg
+recursive-include frontend/tests *.ts
+include frontend/README.md
+include frontend/package.json frontend/package-lock.json frontend/tsconfig*.json
+include frontend/vite.config.ts frontend/index.html frontend/.env.example
