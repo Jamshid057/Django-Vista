@@ -1,5 +1,18 @@
 # Current state
 
+## 2026-11-28 — 0.1.0 published to PyPI
+
+- Published `django-vista` 0.1.0 (wheel + sdist) to PyPI via `twine upload`:
+  https://pypi.org/project/django-vista/0.1.0/. Tagged `v0.1.0` locally.
+- Pre-release checks: 44 backend tests passed on Python 3.12 (with runtime
+  dependencies installed); `scripts/build_release.py` on Node 24; `twine check`
+  passed; local wheel and the PyPI-installed package both passed
+  `scripts/check_install.py`; `django-vista --version` reports 0.1.0.
+- Upload was manual with an API token, not a reviewed release workflow. Versions
+  on PyPI are immutable: further changes need a new version number.
+- Still outstanding: browser acceptance of the bundled UI, cross-OS/Python wheel
+  checks, and a reviewed (e.g. trusted-publishing) release workflow.
+
 ## 2026-10-16 — DjangoVista rename and repository preparation
 
 - Renamed UI/API branding, CLI, Python package mapping, Django AppConfig, CI,
