@@ -16,8 +16,9 @@
 - README rewritten for PyPI readers (absolute links; removed Git setup, release
   build, naming table, roadmap and validation sections).
 - Added `.github/workflows/release.yml` (tag `v*` → tests, build, `check_install`, then
-  PyPI trusted publishing from the `pypi` environment). PyPI-side publisher setup is
-  an account setting; see the status line below once configured.
+  PyPI trusted publishing from the `pypi` environment). The PyPI project lists
+  `Jamshid057/Django-Vista`, workflow `release.yml`, environment `pypi` as a trusted
+  publisher (configured 2026-11-28). The workflow itself has not run yet.
 - Not done: live-update, field-edit and migration-check flows were not exercised in
   a browser; 0.1.1 is not uploaded to PyPI.
 
