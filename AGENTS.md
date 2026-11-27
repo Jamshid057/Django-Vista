@@ -2,7 +2,7 @@
 
 ## Start here
 
-DjangoVista is a local Django model explorer (0.1.0 alpha): static Python source
+DjangoVista is a local Django model explorer (0.1.1 alpha): static Python source
 analysis, an interactive live diagram, limited source editing, and explicit
 runtime migration checks. It is not itself a Django application or database service.
 

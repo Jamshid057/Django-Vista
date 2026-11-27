@@ -10,7 +10,7 @@ from .graph import build_graph
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog='django-vista', description='Explore Django models without running Django.')
-    parser.add_argument('--version', action='version', version='DjangoVista 0.1.0')
+    parser.add_argument('--version', action='version', version='DjangoVista 0.1.1')
     commands = parser.add_subparsers(dest='command', required=True)
     graph = commands.add_parser('graph', help='Write a static graph as JSON')
     graph.add_argument('project', type=Path)

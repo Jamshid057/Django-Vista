@@ -1,6 +1,6 @@
 # DjangoVista overview
 
-Local Django model explorer, version 0.1.0 alpha. Reads Python source with AST
+Local Django model explorer, version 0.1.1 alpha. Reads Python source with AST
 and displays relationships in a live interactive diagram. Static analysis does
 not execute the selected project or connect to its database.
 

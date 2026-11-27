@@ -47,7 +47,7 @@ the root:
 
 ```bash
 python scripts/build_release.py --skip-install
-python -m pip install --force-reinstall --no-deps dist/django_vista-0.1.0-py3-none-any.whl
+python -m pip install --force-reinstall --no-deps dist/django_vista-*-py3-none-any.whl
 django-vista --version
 django-vista graph examples/sample_project --output /tmp/django-vista-graph.json
 python scripts/check_install.py
