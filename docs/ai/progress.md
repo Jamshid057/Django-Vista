@@ -1,5 +1,26 @@
 # Current state
 
+## 2026-11-28 — 0.1.1 prepared (not yet published)
+
+- Fixed unresolved `settings.AUTH_USER_MODEL` relations found on a real project:
+  the parser now reads a literal top-level `AUTH_USER_MODEL = "app.Model"` from
+  scanned sources (`Registry.auth_user_model`; missing or conflicting values stay
+  unresolved, never defaulting to `auth.User`).
+- Classes extending Django's `AbstractUser`/`AbstractBaseUser`/`PermissionsMixin`
+  are now models (`AUTH_MODEL_BASES` in `parser.py`); previously custom user models
+  were absent from the graph. Their inherited fields are still not shown and
+  `unresolved_base` warns. Contract updated in `docs/GRAPH_CONTRACT.md`.
+- Result on an external project: 15→16 nodes, 13→21 edges, 8→0
+  `unresolved_relation`. Backend: 48 tests passed (3 new). Wheel/sdist built,
+  `twine check` and `scripts/check_install.py` passed. Version bumped to 0.1.1.
+- README rewritten for PyPI readers (absolute links; removed Git setup, release
+  build, naming table, roadmap and validation sections).
+- Added `.github/workflows/release.yml` (tag `v*` → tests, build, `check_install`, then
+  PyPI trusted publishing from the `pypi` environment). PyPI-side publisher setup is
+  an account setting; see the status line below once configured.
+- Not done: live-update, field-edit and migration-check flows were not exercised in
+  a browser; 0.1.1 is not uploaded to PyPI.
+
 ## 2026-11-28 — 0.1.0 published to PyPI
 
 - Published `django-vista` 0.1.0 (wheel + sdist) to PyPI via `twine upload`:

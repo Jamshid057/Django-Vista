@@ -12,6 +12,14 @@ metadata, validate the wheel on supported operating systems and Python versions,
 exercise the bundled UI in a browser, tag a version and publish through a reviewed
 release workflow. PyPI upload is not part of local implementation.
 
+Releases are published by `.github/workflows/release.yml` using PyPI trusted
+publishing (OIDC, no stored token). Pushing a tag `vX.Y.Z` that matches the version
+in `pyproject.toml` runs tests, builds the wheel and sdist with the bundled UI,
+smoke-tests the installed wheel, then uploads from the `pypi` GitHub environment.
+The PyPI project must list this repository, workflow `release.yml` and environment
+`pypi` as a trusted publisher. Versions are immutable on PyPI: bump the version for
+every release.
+
 ## VS Code — next integration
 
 Implement a thin TypeScript extension with an “Open DjangoVista” command. Use the
