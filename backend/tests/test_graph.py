@@ -190,6 +190,48 @@ class ProxyChain(Proxy):
         self.assertEqual(len(graph.nodes), 2)
         self.assertTrue(any(d.code == 'inheritance_cycle' for d in graph.diagnostics))
 
+    def auth_project(self, settings_source):
+        self.source('accounts/models.py', """from django.contrib.auth.models import AbstractUser
+from django.db import models
+class CustomUser(AbstractUser):
+    phone = models.CharField(max_length=20)
+""")
+        self.source('jobs/models.py', """from django.conf import settings
+from django.db import models
+class Job(models.Model):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+""")
+        self.source('root/settings.py', settings_source)
+        return self.graph()
+
+    def test_auth_user_model_setting_resolves_custom_user(self):
+        graph = self.auth_project('AUTH_USER_MODEL = "accounts.CustomUser"\n')
+        self.assertIn('accounts.models.CustomUser', {node.id for node in graph.nodes})
+        edge = next(edge for edge in graph.edges if edge.field == 'owner')
+        self.assertEqual((edge.source, edge.target, edge.on_delete), ('jobs.models.Job', 'accounts.models.CustomUser', 'CASCADE'))
+        self.assertFalse(any(d.code == 'unresolved_relation' for d in graph.diagnostics))
+        self.assertTrue(any(d.code == 'unresolved_base' for d in graph.diagnostics))
+
+    def assert_owner_unresolved(self, graph):
+        self.assertFalse(any(edge.field == 'owner' for edge in graph.edges))
+        self.assertTrue(any(d.code == 'unresolved_relation' for d in graph.diagnostics))
+
+    def test_auth_user_model_is_not_guessed_when_setting_is_missing(self):
+        self.assert_owner_unresolved(self.auth_project('DEBUG = True\n'))
+
+    def test_auth_user_model_is_not_guessed_when_settings_conflict(self):
+        self.auth_project('AUTH_USER_MODEL = "accounts.CustomUser"\n')
+        self.source('root/settings_dev.py', 'AUTH_USER_MODEL = "accounts.Other"\n')
+        self.assert_owner_unresolved(self.graph())
+
+    def test_custom_user_with_auth_mixins_is_a_model(self):
+        self.source('accounts/models.py', """from django.contrib.auth.base_user import AbstractBaseUser
+from django.contrib.auth.models import PermissionsMixin
+class Member(AbstractBaseUser, PermissionsMixin):
+    pass
+""")
+        self.assertEqual([node.id for node in self.graph().nodes], ['accounts.models.Member'])
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -22,6 +22,13 @@ an `Inheritance` edge and an implicit parent pointer. Concrete models receive an
 implicit `AutoField` if no primary key exists; project DEFAULT_AUTO_FIELD settings
 are not evaluated, and the field options explicitly indicate this limitation.
 
+A relation target written as `settings.AUTH_USER_MODEL` resolves to the model named
+by a top-level `AUTH_USER_MODEL = "app.Model"` assignment in any scanned source file.
+If no scanned file sets it, or scanned files disagree, the relation stays unresolved
+(`unresolved_relation`) rather than defaulting to `auth.User`. Classes extending
+Django's `AbstractUser`, `AbstractBaseUser` or `PermissionsMixin` are models, but
+the fields they inherit from those bases are not shown; `unresolved_base` reports it.
+
 Imports and re-exports, aliases, local and cross-module bases, AppConfig labels,
 Meta app_label, split models packages, common Django fields, static relation
 strings, explicit through models and literal field options are supported.

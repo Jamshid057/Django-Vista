@@ -8,6 +8,17 @@ from .schemas import DiagnosticSchema
 from .scanner import scan_sources
 
 
+MODEL_BASES = {'django.db.models.Model', 'django.db.models.base.Model'}
+# Abstract models shipped with Django; classes extending them are models even
+# though their own fields are not inspected.
+AUTH_MODEL_BASES = {
+    'django.contrib.auth.models.AbstractUser',
+    'django.contrib.auth.models.AbstractBaseUser',
+    'django.contrib.auth.models.PermissionsMixin',
+    'django.contrib.auth.base_user.AbstractBaseUser',
+}
+
+
 def expression(node: ast.AST) -> str:
     return ast.unparse(node)
 
@@ -49,6 +60,12 @@ class Registry:
     classes: dict[str, ClassInfo] = field(default_factory=dict)
     aliases: dict[str, str] = field(default_factory=dict)
     diagnostics: list[DiagnosticSchema] = field(default_factory=list)
+    auth_user_models: set[str] = field(default_factory=set)
+
+    @property
+    def auth_user_model(self) -> str | None:
+        """The project's AUTH_USER_MODEL label, or None when absent or conflicting."""
+        return next(iter(self.auth_user_models)) if len(self.auth_user_models) == 1 else None
 
     def canonical(self, name):
         seen = set()
@@ -88,6 +105,10 @@ def build_registry(root: Path) -> Registry:
                         imports[alias.asname or alias.name] = '.'.join(filter(None, [prefix, alias.name]))
                     else:
                         registry.diagnostics.append(DiagnosticSchema(severity='warning', code='wildcard_import', message='Wildcard imports cannot be resolved statically.', file=str(path), line=node.lineno))
+        for node in tree.body:
+            if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'AUTH_USER_MODEL' for t in node.targets):
+                if isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
+                    registry.auth_user_models.add(node.value.value)
         for local, target in imports.items():
             registry.aliases[f'{module}.{local}'] = target
         if path.name == 'apps.py':
@@ -123,7 +144,7 @@ class InheritanceResolver:
 
     def is_model(self, name: str) -> bool:
         name = self.registry.canonical(name)
-        if name in {'django.db.models.Model', 'django.db.models.base.Model'}:
+        if name in MODEL_BASES or name in AUTH_MODEL_BASES:
             return True
         if name in self.cache:
             return self.cache[name]

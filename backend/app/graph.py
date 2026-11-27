@@ -1,7 +1,7 @@
 """Build a deterministic graph from Python syntax, without loading Django."""
 from pathlib import Path
 import ast
-from .parser import build_registry, InheritanceResolver, expression, value
+from .parser import build_registry, InheritanceResolver, expression, value, MODEL_BASES
 from .schemas import GraphSchema, NodeSchema, FieldSchema, EdgeSchema, DiagnosticSchema
 
 RELATIONS = {'ForeignKey', 'OneToOneField', 'ManyToManyField'}
@@ -20,7 +20,7 @@ def build_graph(root: Path) -> GraphSchema:
     for key, info in models.items():
         for base in info.node.bases:
             resolved_base = registry.canonical(info.resolve(expression(base)))
-            if resolved_base not in registry.classes and resolved_base not in {'django.db.models.Model', 'django.db.models.base.Model', f'{info.module}.object'}:
+            if resolved_base not in registry.classes and resolved_base not in MODEL_BASES | {f'{info.module}.object'}:
                 registry.diagnostics.append(DiagnosticSchema(severity='warning', code='unresolved_base',
                     message=f'Cannot inspect external base {resolved_base} of {key}.', file=str(info.file), line=base.lineno))
         fields = []
@@ -157,6 +157,10 @@ def build_graph(root: Path) -> GraphSchema:
             keywords = {kw.arg: kw.value for kw in call.keywords if kw.arg}
             target_expr = call.args[0] if call.args else keywords.get('to')
             raw = value(target_expr) if target_expr else None
+            if (target_expr is not None and not isinstance(target_expr, ast.Constant)
+                    and registry.canonical(info.resolve(expression(target_expr))) == 'django.conf.settings.AUTH_USER_MODEL'
+                    and registry.auth_user_model):
+                raw = registry.auth_user_model
             target = target_for(raw, info, key) if isinstance(raw, str) else None
             if target is None:
                 registry.diagnostics.append(DiagnosticSchema(severity='warning', code='unresolved_relation',
