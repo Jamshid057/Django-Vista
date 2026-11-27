@@ -25,7 +25,8 @@ you save a model file. Standalone scanning never imports your code, starts Djang
 connects to a database, so it works on projects you cannot fully run locally.
 
 > **Alpha software.** The graph format, API and UI may change between releases.
-> See [Limitations](#limitations).
+> DjangoVista is published on PyPI; no editor extension exists yet. See
+> [Limitations](#limitations).
 
 **Contents:**
 [Quick start](#quick-start) ·
@@ -89,8 +90,8 @@ DjangoVista has three behaviors with different effects. Only the first runs by d
 | Operation | Runs your project code? | Touches your database? | Writes files? |
 | --- | --- | --- | --- |
 | **Static scan** (`django-vista serve`, `django-vista graph`, the library) | No | No | No |
-| **`python manage.py showmodels`** | Django loads your installed apps | Not by DjangoVista | No |
-| **Migration status** (button in the UI) | Yes, runs `manage.py` commands | Reads migration history | No |
+| **`python manage.py showmodels`** | Django loads your installed apps | Not by DjangoVista; your own settings and app code may | No |
+| **Migration status** (button in the UI) | Yes, runs `manage.py` commands | Reads migration history from the default database | No (dry run only) |
 
 Field edits are a separate action: they write to a model file only when you press
 Apply.
@@ -101,9 +102,11 @@ Apply.
   command. DjangoVista's own scan afterwards is still static.
 - **Migration status:** see [below](#migration-status). It never runs by itself.
 
-The server binds to `127.0.0.1` and is intended for local use. Editing and migration
-endpoints reject requests from non-local origins. Do not expose the server to a
-network.
+The server binds to `127.0.0.1` and is intended for local use. It has no
+authentication. The edit and migration endpoints, and the WebSocket, reject browser
+requests whose `Origin` header is neither the server's own origin nor the local Vite
+dev server (`localhost:5173`); this is a basic guard, not access control. Do not expose
+the server to a network.
 
 ## Editing fields
 
@@ -195,10 +198,10 @@ Static analysis cannot reproduce arbitrary Django runtime behavior.
   is not evaluated.
 - Abstract models are shown for context; inherited storage is represented through
   parent links.
-- Every update rescans the project and sends a full snapshot. Large projects have not
-  been benchmarked.
-- Release validation is incomplete: browser acceptance and cross-platform wheel
-  checks remain. See [validation results](https://github.com/Jamshid057/Django-Vista/blob/main/docs/VALIDATION.md).
+- Every update rescans the project and sends a full snapshot. Only synthetic timings
+  exist (see [validation results](https://github.com/Jamshid057/Django-Vista/blob/main/docs/VALIDATION.md));
+  behavior on very large projects is unmeasured.
+- Cross-platform wheel checks and a full browser acceptance pass are still pending.
 
 ## Development
 
@@ -261,23 +264,13 @@ python -m pip install build
 python scripts/build_release.py
 ```
 
-The script builds the frontend, copies it into the Python package and produces a
-wheel and source archive in `dist/`. Use `--skip-install` when frontend dependencies
-are already installed. Generated UI and build output are not committed.
-
-### Naming
-
-| Surface | Name |
-| --- | --- |
-| Project | DjangoVista |
-| PyPI distribution, repository and terminal command | `django-vista` |
-| Python import and Django app | `django_vista` |
-
-The source lives in `backend/app/`; setuptools installs it as `django_vista`.
+This builds the frontend, bundles it into the package and writes a wheel and sdist to
+`dist/`. Releases are published to PyPI by the `release` GitHub workflow when a
+`vX.Y.Z` tag matching `pyproject.toml` is pushed.
 
 ## Roadmap
 
-Planned, **not implemented**:
+Planned, **not implemented or published**:
 
 - A VS Code extension that starts the local server and shows the diagram in an
   editor panel.
@@ -285,17 +278,14 @@ Planned, **not implemented**:
 - Field rename, delete and type changes, relationship editing and model creation.
 - Incremental parsing, if measurements show it is needed.
 
-See the [distribution roadmap](https://github.com/Jamshid057/Django-Vista/blob/main/docs/DISTRIBUTION.md)
-and the historical [implementation plan](https://github.com/Jamshid057/Django-Vista/blob/main/PLAN.md).
+See the [distribution roadmap](https://github.com/Jamshid057/Django-Vista/blob/main/docs/DISTRIBUTION.md).
 
 ## Contributing
 
 Bug reports, documentation fixes and focused pull requests are welcome. Please read
 [CONTRIBUTING.md](https://github.com/Jamshid057/Django-Vista/blob/main/CONTRIBUTING.md)
 first, and report problems through
-[GitHub Issues](https://github.com/Jamshid057/Django-Vista/issues). For connecting a
-local checkout to a remote, see the
-[Git setup guide](https://github.com/Jamshid057/Django-Vista/blob/main/docs/GIT_SETUP.md).
+[GitHub Issues](https://github.com/Jamshid057/Django-Vista/issues).
 
 ## License
 
